@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FESTY GC · Billetterie 2026</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="css/style.css">
+  
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <script src="https://cdn.fedapay.com/checkout.js?v=1.1"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <div class="site-header">
+    <div class="site-logo">FESTY<span>GC</span></div>
+    <div class="site-badge">Billetterie Officielle</div>
+  </div>
+
+  <div class="main-card">
+
+    <!-- LEFT -->
+    <div class="panel-left">
+      <div class="event-year">EDITION 2026</div>
+      <div class="event-title">LOKOSSA</div>
+      <div class="event-subtitle">FESTY GC</div>
+
+      <div class="event-meta">
+        <div class="event-meta-item"><i class="fas fa-calendar-alt"></i><span>23 Mai 2026 · Samedi</span></div>
+        <div class="event-meta-item"><i class="fas fa-clock"></i><span>18h30 · Début 19h00</span></div>
+        <div class="event-meta-item"><i class="fas fa-map-marker-alt"></i><span>Hotel la Madeleine, Lokossa</span></div>
+        <div class="event-meta-item"><i class="fas fa-music"></i><span>Salle de fête avec DJ</span></div>
+        <div class="event-meta-item"><i class="fas fa-utensils"></i><span>Buffet gratuit offert</span></div>
+      </div>
+
+      <div class="price-block">
+        <div class="price-label">Prix d'entrée</div>
+        <div class="price-amount">2625 <span>FCFA</span></div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="panel-right">
+
+      <!-- STEP 1 : Formulaire -->
+      <div id="stepForm" class="step">
+        <div class="step-header">
+          <div class="step-label">Étape 1 / 2 · Identité</div>
+          <div class="step-title">Votre Pass</div>
+        </div>
+
+        <div class="form-field">
+          <label for="fullName">Nom complet</label>
+          <input type="text" id="fullName" placeholder="Ex : DOSSA John" autocomplete="name">
+        </div>
+        <div class="form-field">
+          <label for="emailAddress">Adresse email</label>
+          <input type="email" id="emailAddress" placeholder="vous@exemple.com" autocomplete="email">
+        </div>
+
+        <button id="validateInfoBtn" class="btn btn-gold">
+          <i class="fas fa-arrow-right"></i> Continuer
+        </button>
+
+        <div class="security-row">
+          <div class="security-badge"><i class="fas fa-circle-check"></i> Paiement sécurisé</div>
+          <div class="security-badge"><i class="fas fa-circle-check"></i> Ticket unique</div>
+          <div class="security-badge"><i class="fas fa-circle-check"></i> Reçu par email</div>
+        </div>
+      </div>
+
+      <!-- STEP 2 : Paiement -->
+      <div id="stepPayment" class="step hidden">
+        <div class="step-header">
+          <div class="step-label">Étape 2 / 2 · Paiement</div>
+          <div class="step-title">Confirmer</div>
+        </div>
+
+        <div class="pay-info-box">
+          <div class="row"><span class="label">Participant</span><span class="value" id="displayUserName">—</span></div>
+          <div class="row"><span class="label">Événement</span><span class="value">FESTY GC 2026</span></div>
+          <div class="row"><span class="label">Date</span><span class="value">23 Mai 2026 · 19h00</span></div>
+          <div class="row"><span class="label">Lieu</span><span class="value">Hotel la Madeleine</span></div>
+          <div class="row"><span class="label">Animation</span><span class="value">Salle de fête avec DJ</span></div>
+          <div class="row"><span class="label">Restauration</span><span class="value" style="color:#2ECC71;">Buffet gratuit offert</span></div>
+          <div class="divider"></div>
+          <div class="row"><span class="total-label">Total</span><span class="total-value">2625 FCFA</span></div>
+        </div>
+
+        <button id="payNowBtn" class="btn btn-green">
+          <i class="fas fa-lock"></i> Payer 2625 FCFA via FedaPay
+        </button>
+        <button id="backToFormBtn" class="btn btn-ghost">
+          <i class="fas fa-chevron-left"></i> Modifier mes informations
+        </button>
+      </div>
+
+      <!-- STEP 3 : Ticket -->
+      <div id="stepTicket" class="step hidden">
+        <div class="step-header">
+          <div class="step-label">Paiement confirmé</div>
+          <div class="step-title">Votre Ticket</div>
+        </div>
+
+        <!-- Ticket format 8.5 x 2.75 pouces -->
+        <div class="ticket-outer" id="ticketOuter">
+          <div class="ticket-real" id="ticketContainer">
+            <div class="ticket-left">
+              <div class="ticket-title" id="ticketTitle">FESTY GC 2026</div>
+              <div class="ticket-subtitle">ENTRÉE UNIQUE · OFFICIEL</div>
+              <div class="ticket-holder" id="ticketHolderName">NOM PRÉNOM</div>
+              <div class="ticket-info-grid">
+                <div>Email <strong id="ticketEmail">—</strong></div>
+                <div>Date <strong>23 Mai 2026</strong></div>
+                <div>Heure <strong>19h00</strong></div>
+                <div>Lieu <strong>Hotel la Madeleine</strong></div>
+                <div>Tarif <strong>2625 FCFA</strong></div>
+                <div>Animation <strong>Salle DJ</strong></div>
+                <div>Restauration <strong style="color:#2ECC71;">Buffet gratuit</strong></div>
+              </div>
+              <div class="ticket-footer">Présentez ce ticket à l'entrée · Code-barres unique</div>
+            </div>
+            <div class="ticket-right">
+              <div class="barcode-frame">
+                <canvas id="barcodeCanvas"></canvas>
+              </div>
+              <div class="barcode-icon"><i class="fas fa-lock"></i> Sécurisé</div>
+              <div class="barcode-hint">Scanner pour validation</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ticket-action-row">
+          <button id="downloadPdfAction" class="btn-outline-gold"><i class="fas fa-file-pdf"></i> Télécharger PDF</button>
+          <button id="downloadImgAction" class="btn-outline-gold"><i class="fas fa-image"></i> Télécharger Image</button>
+        </div>
+
+        <div class="success-note" id="successNote">
+          <i class="fas fa-circle-check"></i> Ticket généré et envoyé à votre adresse email.
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="page-footer">
+    FESTY GC · Billetterie Officielle · Chaque ticket est unique et sécurisé
+  </div>
+
+</div>
+
+<!-- Overlay de chargement -->
+<div id="loadingOverlay" class="loading-overlay hidden">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Vérification en cours...</div>
+  <div class="loading-progress"><div class="loading-progress-bar"></div></div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/ticket-generator.js"></script>
+<script src="js/payment.js"></script>
+<script src="js/download.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
